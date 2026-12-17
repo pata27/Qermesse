@@ -792,6 +792,20 @@ impl App {
             ui.checkbox(&mut self.settings.audio, "Son");
             ui.checkbox(&mut self.settings.hud_fps, "Afficher les FPS");
         });
+        ui.add_enabled_ui(self.settings.audio, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.add(
+                    Slider::new(&mut self.settings.music, 0..=100)
+                        .suffix(" %")
+                        .text("Musique"),
+                );
+                ui.add(
+                    Slider::new(&mut self.settings.effects, 0..=100)
+                        .suffix(" %")
+                        .text("Ambiance et signaux"),
+                );
+            });
+        });
         Self::section(ui, "Pistes et dossards");
         for (i, &default) in COLORS.iter().enumerate() {
             ui.horizontal(|ui| {

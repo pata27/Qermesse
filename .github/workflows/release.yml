@@ -69,6 +69,9 @@ jobs:
           cp art/fonts/DejaVu-LICENSE.txt package/art/fonts/
           cp docs/images/rust-*.jpg package/docs/images/
           cp docs/01-PROTOCOLE-HARDWARE.md package/docs/
+          mkdir -p package/audio/neon
+          cp audio/CREDITS.md package/audio/
+          cp audio/neon/README.md package/audio/neon/
           python -m zipfile -c "${{ matrix.label }}.zip" package/*
       - uses: actions/upload-artifact@v4
         with:

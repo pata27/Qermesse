@@ -454,14 +454,24 @@ impl Race {
 pub struct Simulation {
     pub step: u32,
     pub(crate) metres: [f64; 4],
+    pub(crate) previous: [f64; 4],
     pub seed: usize,
 }
 impl Simulation {
+    /// Interpolate between the last two samples for drawing only. The serial
+    /// protocol and the timekeeper still count whole roller revolutions.
+    pub fn position(&self, lane: usize, elapsed_ms: f64) -> f32 {
+        let start = self.step.saturating_sub(10) as f64;
+        let t = ((elapsed_ms - start) / 10.).clamp(0., 1.);
+        (self.previous[lane] + (self.metres[lane] - self.previous[lane]) * t) as f32
+    }
+
     pub fn until(&mut self, race: &mut Race, ms: u32) {
         while self.step <= ms && !race.over() {
             if self.step <= 3000 && self.step.is_multiple_of(1000) {
                 race.feed(Event::Countdown(3 - (self.step / 1000) as u8));
             } else if self.step > 3000 {
+                self.previous = self.metres;
                 let t = (self.step - 3000) as f64 / 1000.;
                 for (i, m) in self.metres.iter_mut().enumerate() {
                     let k = ((i + self.seed) % 4) as f64;

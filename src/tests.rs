@@ -242,3 +242,26 @@ fn display_tracks_a_sprint_then_returns_to_zero() {
     }
     assert_eq!(Race::new(r.cfg).display_speed(0), 0.);
 }
+
+#[test]
+fn continuous_simulated_motion_between_ticks() {
+    let mut r = Race::new(Config::default());
+    let mut sim = Simulation::default();
+    let mut previous = 0.;
+    let mut substeps = 0;
+    for frame in 0..180 {
+        let t = 5000. + 1000. * frame as f64 / 60.;
+        let ticks = r.riders[0].ticks;
+        sim.until(&mut r, t as u32);
+        let x = sim.position(0, t);
+        if frame > 0 {
+            let advance = x - previous;
+            assert!((0.14..0.26).contains(&advance), "{frame} {advance}");
+            if ticks == r.riders[0].ticks {
+                substeps += 1;
+            }
+        }
+        previous = x;
+    }
+    assert!(substeps > 30);
+}

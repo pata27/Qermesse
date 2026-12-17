@@ -13,6 +13,8 @@ pub struct Settings {
     pub cfg: Config,
     pub port: String,
     pub audio: bool,
+    pub music: u8,
+    pub effects: u8,
     pub quality: usize,
     pub hud_fps: bool,
 }
@@ -22,6 +24,8 @@ impl Default for Settings {
             cfg: Config::default(),
             port: String::new(),
             audio: true,
+            music: 65,
+            effects: 85,
             quality: 0,
             hud_fps: false,
         }

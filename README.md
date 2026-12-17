@@ -34,9 +34,17 @@ Le pilote Rust lit les trames OpenSprints à 115 200 bauds sur un fil dédié. L
 
 Le simulateur intégré génère des mesures à 100 Hz. L’émulateur de firmware C++ du dépôt sert uniquement aux essais du port série. Les [spécifications du protocole](docs/01-PROTOCOLE-HARDWARE.md) détaillent le firmware. **Le boîtier physique reste à valider** avant une première soirée.
 
+## Son
+
+Le thème original **Circuit** est intégré à l’application. La course démarre sur le premier temps et la mélodie prend de l’ampleur avec la progression de la manche. Chaque rouleau suit la vitesse de sa piste en stéréo. Les signaux du décompte, du départ, du faux départ et de l’arrivée partagent le même motif musical.
+
+Dans **Réglages → Image et son**, réglez **Musique** et **Ambiance et signaux** séparément. Pour conserver le décompte sans accompagnement, laissez **Son** coché et ramenez **Musique** à zéro. Le banc d’essai reste silencieux.
+
+Les [sources de la bande-son](audio/neon/README.md) décrivent la génération des pistes et les crédits.
+
 ## Rendu et mesures
 
-Le rendu est écrit dans [src/render](src/render). Il utilise OpenGL via `glow`, les calculs vectoriels de `glam` et les fenêtres et commandes de `eframe/egui`. Les maillages du vélodrome et des vélos restent sur le GPU. Les jambes suivent le pédalier, les roues tournent selon la distance et la caméra se recentre quand les écarts augmentent. Les écarts visuels sont comprimés pour conserver toutes les pistes dans le cadre. Les chiffres indiquent les mesures réelles.
+Le rendu est écrit dans [src/render](src/render). Il utilise OpenGL via `glow`, les calculs vectoriels de `glam` et les fenêtres et commandes de `eframe/egui`. Les maillages du vélodrome et des vélos restent sur le GPU. Les jambes suivent le pédalier, les roues tournent selon la distance et la caméra se recentre quand les écarts augmentent. Les écarts visuels sont comprimés pour conserver toutes les pistes dans le cadre. Le simulateur interpole les positions entre deux échantillons de 10 ms pour animer les vélos. Les compteurs et le classement utilisent toujours les mesures du rouleau.
 
 Le mode **Automatique** démarre en **Équilibré** et bascule en **Éco** si le débit reste bas. Les chronos, les noms et les commandes gardent la résolution de l’écran. **Élevé** utilise la pleine résolution jusqu’à 1 800 pixels de hauteur. **Équilibré** limite la scène à 90 % et 900 pixels de hauteur. **Éco** limite la scène à 70 % et 720 pixels et coupe les reflets et les halos. La seconde fenêtre partage les données avec l’opérateur et la scène 3D est dessinée une seule fois.
 

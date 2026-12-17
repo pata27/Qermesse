@@ -47,6 +47,7 @@ struct App {
     reconnect: Option<Instant>,
     ports: Vec<String>,
     audio: Option<audio::Audio>,
+    audio_failed: bool,
     fps: f32,
     sampled_frame: u32,
     sample: Instant,
@@ -97,6 +98,7 @@ impl App {
             reconnect: None,
             ports: vec![],
             audio: None,
+            audio_failed: false,
             fps: 0.,
             sampled_frame: 0,
             sample: now,
@@ -155,12 +157,6 @@ impl App {
         self.demo = demo;
         self.confirm = false;
         self.notice.clear();
-        if self.settings.audio && self.audio.is_none() {
-            self.audio = audio::Audio::open();
-            if self.audio.is_none() {
-                self.notice = "Sortie audio indisponible".into();
-            }
-        }
         if self.hardware
             && !demo
             && let Some(link) = &self.link
@@ -325,39 +321,24 @@ impl App {
                 }
             }
         }
-        let old = self
-            .race
-            .as_ref()
-            .map(|r| (r.phase, r.progress(), r.riders.map(|x| x.jumped)));
         self.serial(now);
         if let Some(r) = &mut self.race {
             if self.demo || !self.hardware {
                 let elapsed = if self.bench_frames.is_some() {
-                    6000 + self.renderer.frame_count() * 16
+                    6000. + self.renderer.frame_count() as f64 * 16.
                 } else {
-                    self.start.elapsed().as_millis() as u32
+                    self.start.elapsed().as_secs_f64() * 1000.
                 };
-                self.sim.until(r, elapsed);
-            }
-            for i in r.cfg.lanes() {
-                let d = r.riders[i].distance as f32;
-                self.motion[i] += (d - self.motion[i]) * (1. - (-dt * 12.).exp());
-            }
-            if self.settings.audio
-                && let Some(audio) = &self.audio
-                && let Some((phase, progress, jumps)) = old
-            {
-                if r.phase != phase {
-                    match r.phase {
-                        Phase::Countdown(_) => audio.cue(&[550.]),
-                        Phase::Racing => audio.cue(&[880., 1320.]),
-                        Phase::Finished => audio.cue(&[523., 659., 784., 1047.]),
-                        _ => (),
+                self.sim.until(r, elapsed as u32);
+                for i in r.cfg.lanes() {
+                    if r.riders[i].eliminated == 0 {
+                        self.motion[i] = self.sim.position(i, elapsed);
                     }
-                } else if progress < 0.9 && r.progress() >= 0.9 {
-                    audio.cue(&[1175., 1175.]);
-                } else if r.cfg.policy != Policy::Ignorer && r.riders.map(|x| x.jumped) != jumps {
-                    audio.cue(&[330., 220.]);
+                }
+            } else {
+                for i in r.cfg.lanes() {
+                    let d = r.riders[i].distance as f32;
+                    self.motion[i] += (d - self.motion[i]) * (1. - (-dt * 12.).exp());
                 }
             }
             if r.over() {
@@ -397,6 +378,27 @@ impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
         self.tick(ctx);
         self.interface(ctx);
+        if self.settings.audio && self.bench_frames.is_none() {
+            if self.audio.is_none() && !self.audio_failed {
+                self.audio = audio::Audio::open();
+                if self.audio.is_none() {
+                    self.notice =
+                        "Sortie audio indisponible · réactivez le son pour réessayer".into();
+                    self.audio_failed = true;
+                }
+            }
+            if let Some(audio) = &self.audio {
+                audio.update(
+                    self.race.as_ref(),
+                    self.settings.music,
+                    self.settings.effects,
+                    ctx.input(|i| i.pointer.primary_clicked()),
+                );
+            }
+        } else {
+            self.audio = None;
+            self.audio_failed = false;
+        }
         if self.public {
             ctx.show_viewport_immediate(
                 egui::ViewportId::from_hash_of("spectacle"),
