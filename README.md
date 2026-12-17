@@ -10,7 +10,7 @@ Téléchargez la [préversion Rust sur GitHub](https://github.com/pata27/Qermess
 
 - **Windows x86-64** — lancez `qermesse.exe`.
 - **macOS Intel et Apple Silicon** — ouvrez `Qermesse.app`. La signature est locale et l’application n’est pas notariée par Apple.
-- **Linux x86-64** — lancez `./qermesse` depuis le répertoire extrait.
+- **Linux x86-64** — lancez `./qermesse` depuis le répertoire extrait. Sous X11, installez aussi la bibliothèque `libxkbcommon-x11` (`libxkbcommon-x11-0` sous Ubuntu).
 
 Pour compiler depuis les sources, utilisez **`cargo run --release --locked`**. Il faut un pilote OpenGL 3.3 ou plus récent. Les polices et les shaders sont intégrés au binaire.
 
