@@ -1,3 +1,5 @@
+> Ce brief décrit la version Godot 0.9. La [version Rust](../README.md) conserve le protocole et les règles de course et utilise un nouveau rendu OpenGL.
+
 # Qermesse — Brief de développement
 
 > **À lire en premier, intégralement, avant toute action.**

@@ -54,3 +54,6 @@ Thumbs.db
 .scons-cache/
 dist/
 __pycache__/
+
+# Application Rust
+/target/
